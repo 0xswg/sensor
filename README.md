@@ -2,7 +2,7 @@
 
 Øvingsverktøy for kortsvar på forkurs ingeniør. Du skriver svaret selv, og sensor retter det mot karakterskalaen i Teknologi og samfunn (TFL) med karakter fra E til A, tilbakemelding og ett råd for å løfte svaret.
 
-**Prøv den:** https://BRUKERNAVN.github.io/sensor/
+**Prøv den:** https://0xswg.github.io/sensor/
 
 ## Slik fungerer rettingen
 - **Med KI (anbefalt):** Trykk tannhjulet øverst til høyre og lim inn din egen gratis Gemini-nøkkel fra https://aistudio.google.com/apikey. Nøkkelen lagres bare i din egen nettleser og sendes kun til Google.
@@ -16,5 +16,3 @@ Merk: På Googles gratisnivå kan innholdet du sender brukes til å forbedre Goo
 - Resultat i fullskjerm, XP og beste karakter per spørsmål (lagres lokalt i nettleseren)
 
 Sensor er et øvingsverktøy, ikke en fasit.
-
-Laget av Nilsen Teknologi (nilsenteknologi.no).
