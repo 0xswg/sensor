@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor studieøving</title>
+<meta name="claude:search" content="Et øvingsverktøy for kortsvar i Teknologi og samfunn på forkurs. Du velger et spørsmål, skriver svaret selv og får en karakter fra E til A fra en KI-sensor i et eget resultatvindu, med punkter om hva som sitter og hva som mangler og ett råd for å løfte svaret. Rolig, lyst grensesnitt med karaktermåler, litt som en eksamenstrener.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--soft:light-dark(#f2f3f5,#1b1d22);--line:light-dark(#dfe2e7,#2c2f36);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5b616e,#a3a9b5);--acc:#ff4f00;--accd:#c23c00;--ok:light-dark(#e6f4ea,#1c2b21);--okt:light-dark(#1d6b37,#8fd6a5);--no:light-dark(#fdecea,#33201e);--not:light-dark(#a8321f,#ff9d8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{height:52px;padding:0 26px;border-radius:14px;border:0;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 4px 0 var(--accd);background:var(--acc);color:#16181d}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accd)}
+.btn.sec{background:var(--soft);box-shadow:0 4px 0 var(--line);color:var(--ink)}
+.hint{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px}
+.logo span{color:var(--acc)}
+.bar{flex:1;height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
+.xp{font-weight:800;white-space:nowrap}
+.ico{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;flex:none}
+</style>
+<header>
+<div class="logo">sensor<span>.</span></div>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div class="xp" id="xp">0 XP</div>
+<button class="ico" id="gear" type="button" aria-label="KI-innstillinger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+</header>
+
+<style>
+main{max-width:780px;margin:0 auto;padding:28px max(4vw,16px) 56px;display:flex;flex-direction:column;gap:14px}
+.qnav{display:flex;gap:8px;flex-wrap:wrap}
+.qnav button{min-width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer}
+.qnav button[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.qnav .g{font-size:12px;color:var(--acc);margin-left:3px}
+.meta{color:var(--mute);font-size:14px}
+h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.5px}
+label{font-weight:600;font-size:14px;color:var(--mute)}
+textarea{width:100%;min-height:260px;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:16px;line-height:1.6;resize:vertical}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.struct{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute)}
+.struct i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.struct i.on{background:var(--acc)}
+details{border-radius:14px;background:var(--soft);padding:0 16px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+details ol{margin:0 0 14px;padding-left:20px;font-size:15px;color:var(--mute)}
+details li.on{color:var(--ink)}
+</style>
+<main>
+<nav class="qnav" id="qnav" aria-label="Velg spørsmål"></nav>
+<div class="meta" id="meta"></div>
+<h1 id="q"></h1>
+<label for="svar">Ditt svar</label>
+<textarea id="svar" placeholder="Definisjon → hvordan → eksempel → hvorfor → nyanse eller kobling"></textarea>
+<div class="row">
+<div class="struct" id="struct"></div>
+<div class="hint" id="wc">0 ord · mål 150–200</div>
+</div>
+<details><summary>Hint: slik bygger du et kortsvar</summary><ol id="hintl"></ol></details>
+<div class="row">
+<button class="btn" id="send" type="button">Send til sensor</button>
+<span class="hint" id="mode">Sjekker hvilken sensor som er tilgjengelig …</span>
+</div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;display:none}
+.ov.show{display:block;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.ovin{max-width:640px;margin:0 auto;padding:clamp(28px,6vh,64px) max(4vw,16px) 40px;display:flex;flex-direction:column;gap:20px}
+.big{display:flex;align-items:center;gap:20px}
+.grade{width:104px;height:104px;border-radius:26px;display:grid;place-items:center;font-size:64px;font-weight:800;background:var(--acc);color:#16181d;box-shadow:0 6px 0 var(--accd);flex:none}
+.big h2{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1;font-weight:800}
+.big p{margin:4px 0 0;color:var(--mute)}
+.meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.meter i{height:14px;border-radius:7px;background:var(--line)}
+.meter i.on{background:var(--acc)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:600;color:var(--mute);margin-top:-14px}
+.fb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.fb li{display:flex;gap:12px;font-size:16px;line-height:1.45}
+.fb b.m{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+.fb .y{background:var(--ok);color:var(--okt)}.fb .n{background:var(--no);color:var(--not)}
+.tip{padding:18px 20px;border-radius:20px;border:2px solid var(--ink)}
+.tip h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.tip p{margin:0;font-size:16px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.acts .btn{flex:1 1 200px}
+.wait{display:grid;place-items:center;min-height:60vh;text-align:center;gap:16px}
+.dot3{display:flex;gap:8px;justify-content:center}
+.dot3 i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:b 1s infinite}
+.dot3 i:nth-child(2){animation-delay:.15s}.dot3 i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-8px);opacity:.5}}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="rh">
+<div class="ovin">
+<div class="wait" id="wait"><div><div class="dot3"><i></i><i></i><i></i></div><p style="font-size:18px;font-weight:600;margin:16px 0 4px">Sensor leser svaret ditt …</p><p class="hint" id="waith" style="margin:0 0 16px">Blir du spurt om tillatelse til å bruke KI, må du godta den.</p><button class="btn sec" id="cancel" type="button">Avbryt og bruk enkel retting</button></div></div>
+<div id="res" hidden style="display:flex;flex-direction:column;gap:20px">
+<div class="big"><div class="grade" id="grade">–</div><div><h2 id="rh">Sensor gir C</h2><p id="rsub"></p></div></div>
+<div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="scale"><span>E</span><span>D</span><span>C</span><span>B</span><span>A</span></div>
+<ul class="fb" id="fb"></ul>
+<div class="tip"><h3 id="tiph">Løft svaret</h3><p id="tipp"></p></div>
+<div class="acts">
+<button class="btn sec" id="again" type="button">Skriv om svaret</button>
+<button class="btn" id="next" type="button">Neste spørsmål</button>
+</div>
+<p class="hint" id="by"></p>
+</div>
+</div>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:none;place-items:center;padding:16px}
+.dlg.show{display:grid}
+.box{width:min(520px,100%);background:var(--bg);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font-size:22px}
+.box p{margin:0;font-size:15px;color:var(--mute)}
+.box input{height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dh">
+<div class="box">
+<h2 id="dh">KI-innstillinger</h2>
+<p>Inne i Claude bruker sensor Claude automatisk. Åpner du filen i vanlig nettleser, kan du lime inn din egen gratis Gemini-nøkkel fra <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>. Nøkkelen lagres bare i denne nettleseren.</p>
+<label for="gkey">Gemini API-nøkkel</label>
+<input id="gkey" type="password" autocomplete="off" placeholder="AIza…">
+<label for="gmodel">Modell</label>
+<input id="gmodel" type="text" value="gemini-3.5-flash">
+<p>Uten nøkkel bruker sensor enkel regelbasert retting.</p>
+<div class="acts"><button class="btn sec" id="dclose" type="button">Avbryt</button><button class="btn" id="dsave" type="button">Lagre</button></div>
+</div>
+</div>
+
+<script>
+{
+const Q=[
+{q:'Gjør rede for den norske oljemodellen. Hvorfor er den delt i tre?',kap:'Kap. 6',
+ k:[['forretning','statoil','equinor'],['politisk','departement'],['forvaltning','oljedirektorat','direktorat'],['oljefond','spu'],['handlingsregel','3 %','3%'],['maktfordeling','for mye makt']],
+ a:'Koble til maktfordelingen: ingen aktør skal både tjene pengene, lage reglene og kontrollere seg selv. Nevn også at handlingsregelen sparer pengene til fremtidige generasjoner.'},
+{q:'Forklar hvordan trepartssamarbeidet kan være et godt eksempel på den norske velferdsmodellen.',kap:'Kap. 6',
+ k:[['staten','regjering'],['lo','arbeidstaker'],['nho','arbeidsgiver'],['lønnsoppgjør','moderat'],['konkurranse','arbeidsledighet'],['skatt','velferd']],
+ a:'Vis kjeden: moderate lønninger → konkurransedyktige bedrifter → lav arbeidsledighet → mange betaler skatt → velferden finansieres. Nyanse: færre er organisert i dag.'},
+{q:'Forklar hvordan Stortinget kan holde kontroll med regjeringen.',kap:'Kap. 4',
+ k:[['mistillit'],['spørretime','spørsmål'],['budsjett'],['riksrevisjon'],['parlamentarisme'],['maktfordeling','lovgivende','utøvende']],
+ a:'Si hvorfor: kontrollen følger av maktfordelingen. Nyanse: bare trusselen om mistillit tvinger en mindretallsregjering til å forhandle.'},
+{q:'Hva er innovasjon? Hvilke tre former for innovasjon er beskrevet i pensum?',kap:'Kap. 1–2',
+ k:[['oppfinnelse'],['tatt i bruk','nyttig','verdi','spredt'],['kontinuerlig'],['konvergens'],['disruptiv'],['entreprenør']],
+ a:'Koble til forutsetninger: en oppfinnelse blir først en innovasjon når samfunnet har kunnskap, økonomi og behov for den, slik da Vincis helikopter viser.'},
+{q:'Hva vil det si å ha et teknologideterministisk syn? Forklar et alternativt syn og gi eksempel.',kap:'Kap. 2',
+ k:[['determinis'],['optimis'],['pessimis'],['konstruktivis'],['elbil','sms'],['regulering','avgift','lov']],
+ a:'Nyanser: i praksis påvirker teknologi og samfunn hverandre. Politikken skapte elbilsuksessen, men nå former elbilene strømnett og byer.'},
+{q:'Hva menes med allmenningens tragedie? Gi et eksempel og forklar hvordan problemet kan løses.',kap:'Kap. 4 og 10',
+ k:[['fellesgode','felles'],['egen interesse','egeninteresse'],['beite','fisk','klima','utslipp'],['kvote','avgift','lov'],['parisavtal','avtale'],['gratispassasjer','sanksjon','straff']],
+ a:'Kritiser løsningen: Parisavtalen har ingen sanksjoner, så det lønner seg å være gratispassasjer. Det finnes ingen verdensregjering som kan håndheve avtalene.'}
+];
+const S=[
+['Definisjon',/\b(er|betyr|defineres|handler om|går ut på|kalles)\b/i,'Definisjon: hva er det?'],
+['Hvordan',/(består av|fungerer|gjennom|ved at|skjer|foregår|ved hjelp av)/i,'Hvordan: hvordan fungerer det?'],
+['Eksempel',/(for eksempel|f\.eks|eksempel|blant annet|som da|slik som)/i,'Eksempel: noe konkret'],
+['Hvorfor',/(fordi|derfor|fører til|gjør at|dermed|slik at|på grunn av|som følge)/i,'Hvorfor: «fordi», «fører til»'],
+['Nyanse',/(\bmen\b|samtidig|på den andre siden|avhenger|kobl|kritikk|ulempe|likevel|derimot)/i,'Nyanse eller kobling til et annet tema']
+];
+const L=['E','D','C','B','A'];
+const $=i=>document.getElementById(i);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={i:0,best:{},xp:0,key:'',model:'gemini-3.5-flash'};
+try{const s=JSON.parse(localStorage.getItem('sensor-v1'));if(s&&s.best)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('sensor-v1',JSON.stringify(st))}catch(e){}};
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const hit=t=>S.map(s=>s[1].test(t));
+const has=(t,k)=>{const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-zæøå0-9])'+e+(k.length<4?'($|[^a-zæøå])':''),'i').test(t)};
+let claudeAI=null,run=0,ctl=null;
+const timeout=(ms)=>new Promise((_,rej)=>setTimeout(()=>rej({code:'tidsavbrudd'}),ms));
+
+function modeText(){
+ $('mode').textContent=claudeAI?'Sensor: Claude':st.key?'Sensor: Gemini ('+st.model+')':'Sensor: enkel regelbasert retting · legg inn KI-nøkkel med tannhjulet';
+}
+(async()=>{try{claudeAI=await window.claude?.use?.('sample')}catch(e){claudeAI=null}modeText()})();
+modeText();
+
+function nav(){
+ $('qnav').innerHTML=Q.map((x,n)=>'<button type="button" data-n="'+n+'" aria-current="'+(n===st.i)+'" aria-label="Spørsmål '+(n+1)+'">'+(n+1)+(st.best[n]?'<span class="g">'+st.best[n]+'</span>':'')+'</button>').join('');
+ $('prog').style.width=(Object.keys(st.best).length/Q.length*100)+'%';
+ $('xp').textContent=st.xp+' XP';
+}
+function show(){
+ const x=Q[st.i];
+ $('q').textContent=x.q;
+ $('meta').textContent='Spørsmål '+(st.i+1)+' av '+Q.length+' · '+x.kap+' · kortsvar';
+ $('svar').value='';live();nav();
+}
+function live(){
+ const t=$('svar').value,h=hit(t),w=words(t),c=h.filter(Boolean).length;
+ $('struct').innerHTML=h.map(x=>'<i class="'+(x?'on':'')+'"></i>').join('')+'<span>Struktur '+c+'/5</span>';
+ $('hintl').innerHTML=S.map((s,n)=>'<li class="'+(h[n]?'on':'')+'">'+(h[n]?'✓ ':'')+s[2]+'</li>').join('');
+ $('wc').textContent=w+' ord · mål 150–200';
+}
+
+function prompt(x,raw,w){
+ return 'Du er sensor for faget Teknologi og samfunn (TFL) på forkurs for ingeniørutdanning i Norge. Vurder et kortsvar (redegjøring, ca. 150–200 ord). Karakterskala: E–D = noe riktig fagstoff, men mangelfullt eller oppramsing. C = presise fagbegreper og årsakssammenhenger. B = selvstendig drøfting, årsaker og virkninger satt i kontekst. A = i tillegg et overordnet perspektiv, kritisk og vurderende, gjerne med kobling til andre temaer. Oppramsing fra læreboka gir svake svar. Språkfeil teller ikke. Vær ærlig, konkret og rettferdig, som en vanlig sensor: ikke snill, men heller ikke strengere enn skalaen tilsier.\n\nOppgave: '+x.q+'\nNøkkelbegreper sensor forventer: '+x.k.map(g=>g[0]).join(', ')+'\n\nStudentens svar ('+w+' ord):\n"""\n'+raw+'\n"""\n\nSvar KUN med JSON på norsk bokmål: {"karakter":"A|B|C|D|E","punkter":[{"ok":true,"tittel":"2–4 ord","tekst":"én kort setning"}],"loft":"ett konkret råd om hva studenten selv bør legge til for neste karakter, uten å skrive svaret for dem"}. Gi 3–4 punkter, både det som sitter og det som mangler.';
+}
+async function gemini(p,signal){
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(st.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},signal,body:JSON.stringify({contents:[{role:'user',parts:[{text:p}]}],generationConfig:{responseMimeType:'application/json'}})});
+ if(!r.ok)throw {code:'http_'+r.status};
+ const d=await r.json();
+ const t=d?.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';
+ return JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());
+}
+function fromAI(r,x){
+ const g=Math.max(0,L.indexOf(String(r.karakter||'').trim().toUpperCase()));
+ const items=(Array.isArray(r.punkter)?r.punkter:[]).slice(0,5).map(p=>({ok:!!p.ok,title:p.tittel||'',text:p.tekst||''}));
+ return {g,items,tip:g>=4?'Dette holder til A. Prøv neste spørsmål.':(r.loft||x.a)};
+}
+function rules(x,raw,w){
+ const t=raw.toLowerCase(),h=hit(t);
+ const found=x.k.filter(g=>g.some(k=>has(t,k))),miss=x.k.filter(g=>!g.some(k=>has(t,k)));
+ const cov=found.length/x.k.length,len=w>=150?10:w>=100?6:w>=60?3:0;
+ const p=cov*50+h.filter(Boolean).length*8+len;
+ let g=p>=85?4:p>=72?3:p>=58?2:p>=44?1:0;
+ if(w<80)g=Math.min(g,1);if(!h[3])g=Math.min(g,2);if(!h[4])g=Math.min(g,3);
+ const items=[{ok:cov>=.67,title:cov>=.67?'Fagbegrepene sitter.':'Mangler fagbegreper.',text:cov>=.67?found.length+' av '+x.k.length+' nøkkelbegreper er med.':'Nevn for eksempel: '+miss.slice(0,3).map(m=>m[0]).join(', ')+'.'}];
+ S.forEach((s,n)=>{if(!h[n])items.push({ok:false,title:'Mangler '+s[0].toLowerCase()+'.',text:s[2]+'.'})});
+ items.push({ok:w>=150,title:w>=150?'Bra lengde.':'For kort.',text:w+' ord. Et kortsvar bør være 150–200.'});
+ return {g,items,tip:g>=4?'Dette holder til A. Prøv neste spørsmål.':x.a};
+}
+const sub=['Du har noe fagstoff, men mye mangler.','Riktig retning, men for tynt.','Fagbegrepene er der. Nå trengs mer hvorfor.','Godt svar med selvstendig drøfting.','Kritisk, vurderende og helhetlig.'];
+function showResult(r,by){
+ const g=r.g;
+ $('grade').textContent=L[g];$('rh').textContent='Sensor gir '+L[g];$('rsub').textContent=sub[g];
+ [...$('meter').children].forEach((i,n)=>i.className=n<=g?'on':'');
+ $('fb').innerHTML=r.items.map(f=>'<li><b class="m '+(f.ok?'y':'n')+'">'+(f.ok?'✓':'!')+'</b><span><b>'+esc(f.title)+'</b> '+esc(f.text)+'</span></li>').join('');
+ $('tiph').textContent=g>=4?'Sterkt svar':'Løft til '+L[Math.min(g+1,4)];
+ $('tipp').textContent=r.tip;
+ $('by').textContent='Rettet av '+by+'. Sensor er et øvingsverktøy, ikke en fasit.';
+ $('wait').hidden=true;$('res').hidden=false;
+ $('again').focus();
+ const prev=st.best[st.i]?L.indexOf(st.best[st.i]):-1;
+ if(g>prev){st.xp+=(g+1)*10;st.best[st.i]=L[g]}
+ save();nav();
+}
+function openOv(){$('ov').classList.add('show');$('wait').hidden=false;$('res').hidden=true;document.body.style.overflow='hidden'}
+function closeOv(){$('ov').classList.remove('show');document.body.style.overflow=''}
+async function grade(){
+ const x=Q[st.i],raw=$('svar').value,w=words(raw);
+ if(w<10){$('mode').textContent='Skriv minst et par setninger før sensor kan rette.';$('svar').focus();return}
+ openOv();
+ const me=++run;
+ ctl=new AbortController();
+ const p=prompt(x,raw,w);
+ try{
+  let r=null,by='';
+  if(claudeAI){r=await Promise.race([claudeAI.json(p,{modelTier:'default',signal:ctl.signal}),timeout(60000)]);by='Claude'}
+  else if(st.key){r=await Promise.race([gemini(p,ctl.signal),timeout(45000)]);by='Gemini'}
+  if(me!==run)return;
+  if(r){showResult(fromAI(r,x),by);return}
+ }catch(e){
+  if(me!==run)return;
+  if(e&&e.code==='not_granted')claudeAI=null;
+  ctl&&ctl.abort();
+  const why=e&&e.code==='tidsavbrudd'?'KI-en brukte for lang tid':'KI-en svarte med feil ('+((e&&(e.code||e.name))||'ukjent')+')';
+  showResult(rules(x,raw,w),'regelbasert retting fordi '+why);return;
+ }
+ showResult(rules(x,raw,w),'regelbasert retting');
+}
+$('qnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.i=+b.dataset.n;save();show()}});
+$('svar').addEventListener('input',live);
+$('svar').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade()}});
+$('send').addEventListener('click',grade);
+$('cancel').addEventListener('click',()=>{run++;ctl&&ctl.abort();const x=Q[st.i],raw=$('svar').value;showResult(rules(x,raw,words(raw)),'regelbasert retting fordi du avbrøt KI-rettingen')});
+$('again').addEventListener('click',()=>{closeOv();$('svar').focus()});
+$('next').addEventListener('click',()=>{closeOv();st.i=(st.i+1)%Q.length;save();show()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dlg').classList.contains('show'))$('dlg').classList.remove('show');else if($('ov').classList.contains('show')&&!$('res').hidden)closeOv()}});
+$('gear').addEventListener('click',()=>{$('gkey').value=st.key||'';$('gmodel').value=st.model;$('dlg').classList.add('show');$('gkey').focus()});
+$('dclose').addEventListener('click',()=>$('dlg').classList.remove('show'));
+$('dsave').addEventListener('click',()=>{st.key=$('gkey').value.trim();st.model=$('gmodel').value.trim()||'gemini-3.5-flash';save();modeText();$('dlg').classList.remove('show')});
+show();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
